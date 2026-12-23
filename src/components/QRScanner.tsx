@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { Html5Qrcode } from 'html5-qrcode';
-import { AlertCircle, Camera, RefreshCw, X } from 'lucide-react';
+import { AlertCircle, RefreshCw, ScanLine, Zap, ZapOff } from 'lucide-react';
 
 interface QRScannerProps {
   open: boolean;
@@ -9,18 +9,53 @@ interface QRScannerProps {
   busy?: boolean;
 }
 
+function formatRetroDate(d: Date): { date: string; time: string } {
+  const months = ['JAN.', 'FEB.', 'MAR.', 'APR.', 'MAY', 'JUN.', 'JUL.', 'AUG.', 'SEP.', 'OCT.', 'NOV.', 'DEC.'];
+  const date = `${months[d.getMonth()]} ${String(d.getDate()).padStart(2, '0')} ${d.getFullYear()}`;
+  const hours24 = d.getHours();
+  const ampm = hours24 >= 12 ? 'PM' : 'AM';
+  const hours12 = hours24 % 12 || 12;
+  const mins = String(d.getMinutes()).padStart(2, '0');
+  return { date, time: `${hours12}:${mins} ${ampm}` };
+}
+
 /**
- * Full-screen edge-to-edge live camera QR scanner (like GPay / PhonePe / native Camera).
- * No photo upload and no manual code entry.
+ * Retro handheld digicam live QR scanner.
+ * Pure unobstructed live viewfinder + green battery HUD + live timestamp + bottom control bar.
+ * Strictly live camera only — no photo upload, no manual code input.
  */
 export function QRScanner({ open, onClose, onScan, busy = false }: QRScannerProps) {
   const scannerDomId = useId().replace(/:/g, '');
   const html5QrRef = useRef<Html5Qrcode | null>(null);
+  const scannedRef = useRef(false);
+
   const [cameras, setCameras] = useState<Array<{ id: string; label: string }>>([]);
   const [camIndex, setCamIndex] = useState(0);
   const [active, setActive] = useState(false);
+  const [torchOn, setTorchOn] = useState(false);
+  const [showGuide, setShowGuide] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const scannedRef = useRef(false);
+  const [now, setNow] = useState(() => new Date());
+  const [batteryPct, setBatteryPct] = useState<number>(100);
+
+  // Live retro clock tick
+  useEffect(() => {
+    if (!open) return;
+    setNow(new Date());
+    const id = window.setInterval(() => setNow(new Date()), 1000);
+    return () => window.clearInterval(id);
+  }, [open]);
+
+  // Real battery percentage where supported
+  useEffect(() => {
+    if (!open) return;
+    const nav = navigator as Navigator & { getBattery?: () => Promise<{ level: number }> };
+    if (typeof nav.getBattery !== 'function') return;
+    nav
+      .getBattery()
+      .then((bat) => setBatteryPct(Math.round((bat.level || 1) * 100)))
+      .catch(() => {});
+  }, [open]);
 
   const stopCamera = async () => {
     const instance = html5QrRef.current;
@@ -34,6 +69,7 @@ export function QRScanner({ open, onClose, onScan, busy = false }: QRScannerProp
       html5QrRef.current = null;
     }
     setActive(false);
+    setTorchOn(false);
   };
 
   const startCamera = async (cameraId?: string) => {
@@ -48,10 +84,9 @@ export function QRScanner({ open, onClose, onScan, busy = false }: QRScannerProp
       const config = {
         fps: 15,
         qrbox: (viewW: number, viewH: number) => {
-          const size = Math.round(Math.min(viewW, viewH) * 0.68);
+          const size = Math.round(Math.min(viewW, viewH) * 0.78);
           return { width: size, height: size };
         },
-        aspectRatio: window.innerHeight / Math.max(window.innerWidth, 1),
       };
 
       const onDecoded = (decoded: string) => {
@@ -71,7 +106,7 @@ export function QRScanner({ open, onClose, onScan, busy = false }: QRScannerProp
       const msg = String(err?.message || '');
       setError(
         msg.includes('NotAllowed') || msg.includes('Permission')
-          ? 'Camera access denied. Allow camera permission in your browser to scan.'
+          ? 'Camera access denied. Allow camera permission to scan.'
           : 'Unable to open camera on this device.'
       );
       setActive(false);
@@ -83,29 +118,37 @@ export function QRScanner({ open, onClose, onScan, busy = false }: QRScannerProp
       void stopCamera();
       return;
     }
-
     let cancelled = false;
-    // Discover available cameras for quick switching (e.g. DroidCam / front / back)
     Html5Qrcode.getCameras()
       .then((list) => {
-        if (cancelled) return;
-        setCameras(list.map((c) => ({ id: c.id, label: c.label })));
+        if (!cancelled) setCameras(list.map((c) => ({ id: c.id, label: c.label })));
       })
       .catch(() => {});
 
     void startCamera();
 
-    const onKeyDown = (e: KeyboardEvent) => {
+    const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose();
     };
-    window.addEventListener('keydown', onKeyDown);
-
+    window.addEventListener('keydown', onKey);
     return () => {
       cancelled = true;
-      window.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keydown', onKey);
       void stopCamera();
     };
   }, [open]);
+
+  const toggleTorch = async () => {
+    const inst = html5QrRef.current;
+    if (!inst || !active) return;
+    try {
+      const next = !torchOn;
+      await inst.applyVideoConstraints({ advanced: [{ torch: next } as MediaTrackConstraintSet] });
+      setTorchOn(next);
+    } catch {
+      // Torch not supported on this camera — silently ignore
+    }
+  };
 
   const switchCamera = () => {
     if (cameras.length < 2) return;
@@ -116,76 +159,113 @@ export function QRScanner({ open, onClose, onScan, busy = false }: QRScannerProp
 
   if (!open) return null;
 
+  const stamp = formatRetroDate(now);
+
   return (
-    <div className="fullscreen-scanner" role="dialog" aria-label="Full-screen QR camera scanner" aria-modal="true">
-      {/* Edge-to-edge live video mount */}
-      <div id={scannerDomId} className="fullscreen-scanner-video" />
+    <div className="digicam-backdrop" role="dialog" aria-label="QR Camera Scanner" aria-modal="true">
+      <div className="digicam-body">
+        <div className="digicam-bezel">
+          {/* Unobstructed rounded live viewfinder */}
+          <div className="digicam-screen">
+            <div id={scannerDomId} className="digicam-video" />
 
-      {/* Centered glowing reticle overlay */}
-      <div className="fullscreen-scanner-shade" aria-hidden="true">
-        <div className="fullscreen-reticle">
-          <span className="corner tl" />
-          <span className="corner tr" />
-          <span className="corner bl" />
-          <span className="corner br" />
-          {active && <div className="scan-laser" />}
-        </div>
-      </div>
+            {/* Optional subtle scan guide (toggled via bar icon) */}
+            {showGuide && active && (
+              <div className="digicam-guide" aria-hidden="true">
+                <div className="digicam-guide-line" />
+              </div>
+            )}
 
-      {/* Floating Top Bar */}
-      <div className="fullscreen-scanner-top">
-        <span className="fullscreen-scanner-pill">
-          <Camera size={15} aria-hidden="true" />
-          Live Camera Scan
-        </span>
+            {/* Top-right retro green battery indicator */}
+            <div className="digicam-battery" aria-label={`Battery ${batteryPct}%`}>
+              <div className="digicam-battery-shell">
+                <div
+                  className="digicam-battery-fill"
+                  style={{ width: `${Math.max(12, Math.min(100, batteryPct))}%` }}
+                />
+              </div>
+              <span className="digicam-battery-cap" />
+            </div>
 
-        <div className="flex items-center gap-2">
-          {cameras.length > 1 && (
+            {/* Bottom-left subtle live scan badge */}
+            <div className="digicam-mode-dot" title="Live QR scanning active">
+              <ScanLine size={15} strokeWidth={2.4} aria-hidden="true" />
+            </div>
+
+            {/* Bottom-right iconic retro timestamp */}
+            <div className="digicam-timestamp" aria-hidden="true">
+              <div>{stamp.date}</div>
+              <div>{stamp.time}</div>
+            </div>
+
+            {/* Busy / Error feedback inside screen */}
+            {busy && (
+              <div className="digicam-status-pill">Adding sticker…</div>
+            )}
+
+            {error && (
+              <div className="digicam-error">
+                <AlertCircle size={18} />
+                <span>{error}</span>
+                <button type="button" className="btn btn-primary btn-sm" onClick={() => void startCamera()}>
+                  Retry
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Matte-black physical control bar */}
+          <div className="digicam-controls">
             <button
               type="button"
-              className="fullscreen-icon-btn"
-              onClick={switchCamera}
-              aria-label="Switch camera"
-              title="Switch camera"
+              className={`digicam-ctrl-btn${torchOn ? ' is-on' : ''}`}
+              onClick={() => void toggleTorch()}
+              aria-label="Toggle flash"
+              title="Flash"
             >
-              <RefreshCw size={20} aria-hidden="true" />
+              {torchOn ? <Zap size={22} fill="currentColor" /> : <ZapOff size={22} />}
             </button>
-          )}
-          <button
-            type="button"
-            className="fullscreen-icon-btn"
-            onClick={() => {
-              void stopCamera();
-              onClose();
-            }}
-            aria-label="Close scanner"
-            title="Close"
-          >
-            <X size={22} aria-hidden="true" />
-          </button>
-        </div>
-      </div>
 
-      {/* Floating Bottom Instruction / Error */}
-      <div className="fullscreen-scanner-bottom">
-        {error ? (
-          <div className="fullscreen-error-box">
-            <AlertCircle size={18} style={{ flexShrink: 0 }} />
-            <span>{error}</span>
-            <button type="button" className="btn btn-primary btn-sm" onClick={() => void startCamera()}>
-              Retry
+            <button
+              type="button"
+              className={`digicam-ctrl-btn${showGuide ? ' is-on' : ''}`}
+              onClick={() => setShowGuide((g) => !g)}
+              aria-label="Toggle scan guide"
+              title="Scan guide"
+            >
+              <span className="digicam-dots-icon">
+                <ScanLine size={20} />
+                <span className="digicam-three-dots">
+                  <i /><i /><i />
+                </span>
+              </span>
+            </button>
+
+            <button
+              type="button"
+              className="digicam-ctrl-btn"
+              onClick={switchCamera}
+              disabled={cameras.length < 2}
+              aria-label="Switch camera"
+              title={cameras.length > 1 ? 'Switch camera' : 'Single camera'}
+            >
+              <RefreshCw size={21} />
+            </button>
+
+            <button
+              type="button"
+              className="digicam-ctrl-btn digicam-menu-btn"
+              onClick={() => {
+                void stopCamera();
+                onClose();
+              }}
+              aria-label="Close camera"
+              title="Close camera"
+            >
+              CLOSE
             </button>
           </div>
-        ) : (
-          <div className="fullscreen-scanner-hint">
-            <div style={{ fontWeight: 700, fontSize: '1rem' }}>
-              {busy ? 'Collecting sticker…' : 'Point camera at the merchant QR code'}
-            </div>
-            <div style={{ fontSize: '0.78rem', opacity: 0.8 }}>
-              Live scan only · Photo uploads disabled
-            </div>
-          </div>
-        )}
+        </div>
       </div>
     </div>
   );

@@ -1539,154 +1539,266 @@ table.punchly-table {
   .sticker-ripple,
   .sticker-spark,
   .sticker-mini-dot.fresh,
-  .scan-laser {
+  .digicam-guide-line {
     animation: none !important;
   }
 }
 
-/* True Full-Screen Edge-to-Edge Camera QR Scanner */
-.fullscreen-scanner {
+/* Retro Pocket Digicam Live QR Scanner */
+.digicam-backdrop {
   position: fixed;
   inset: 0;
   z-index: 150;
-  background: #000;
-  overflow: hidden;
+  background: #f5f3ef;
+  display: grid;
+  place-items: center;
+  padding: 0.75rem;
   width: 100dvw;
   height: 100dvh;
 }
 
-.fullscreen-scanner-video {
+.digicam-body {
+  width: min(100%, 440px);
+  height: min(100%, 740px);
+  background: linear-gradient(180deg, #fafafa 0%, #efece7 100%);
+  border-radius: 40px;
+  padding: 14px;
+  box-shadow:
+    0 24px 60px rgba(31, 25, 22, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  display: flex;
+}
+
+.digicam-bezel {
+  flex: 1;
+  background: #141414;
+  border-radius: 30px;
+  padding: 12px 12px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.65);
+  overflow: hidden;
+}
+
+.digicam-screen {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #0d0d0d;
+}
+
+.digicam-video {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
 }
 
-.fullscreen-scanner-video video {
+.digicam-video video {
   width: 100% !important;
   height: 100% !important;
   object-fit: cover !important;
 }
 
-/* Hide html5-qrcode's own built-in shaded border/box so ours renders cleanly */
+/* Hide html5-qrcode's own built-in shaded border/box */
 #qr-shaded-region {
   display: none !important;
 }
 
-.fullscreen-scanner-shade {
+/* Subtle optional scan line */
+.digicam-guide {
   position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
+  inset: 12%;
+  border: 2px dashed rgba(255, 255, 255, 0.45);
+  border-radius: 18px;
   pointer-events: none;
-}
-
-.fullscreen-reticle {
-  position: relative;
-  width: min(72dvw, 310px);
-  aspect-ratio: 1;
-  border-radius: 26px;
-  box-shadow: 0 0 0 100vmax rgba(0, 0, 0, 0.44);
   overflow: hidden;
 }
 
-.fullscreen-reticle .corner {
+.digicam-guide-line {
   position: absolute;
-  width: 34px;
-  height: 34px;
-  border: 4px solid #ffffff;
-}
-.fullscreen-reticle .corner.tl { top: 0; left: 0; border-right: 0; border-bottom: 0; border-top-left-radius: 24px; }
-.fullscreen-reticle .corner.tr { top: 0; right: 0; border-left: 0; border-bottom: 0; border-top-right-radius: 24px; }
-.fullscreen-reticle .corner.bl { bottom: 0; left: 0; border-right: 0; border-top: 0; border-bottom-left-radius: 24px; }
-.fullscreen-reticle .corner.br { bottom: 0; right: 0; border-left: 0; border-top: 0; border-bottom-right-radius: 24px; }
-
-.scan-laser {
-  position: absolute;
-  left: 12px;
-  right: 12px;
-  height: 3px;
-  border-radius: 999px;
-  background: linear-gradient(90deg, transparent, #F8D47C, #D95D39, #F8D47C, transparent);
-  box-shadow: 0 0 16px rgba(248, 212, 124, 0.9);
+  left: 8px;
+  right: 8px;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #6ee787, transparent);
+  box-shadow: 0 0 10px rgba(110, 231, 135, 0.9);
   animation: laserSweep 2s ease-in-out infinite alternate;
 }
 
 @keyframes laserSweep {
-  0% { top: 10%; opacity: 0.75; }
-  100% { top: 88%; opacity: 1; }
+  0% { top: 6%; opacity: 0.7; }
+  100% { top: 92%; opacity: 1; }
 }
 
-.fullscreen-scanner-top {
+/* Top-right retro green battery HUD */
+.digicam-battery {
   position: absolute;
-  inset-block-start: max(1rem, env(safe-area-inset-top, 0px));
-  inset-inline: 1rem;
+  top: 14px;
+  right: 14px;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  z-index: 10;
+  gap: 2px;
+  pointer-events: none;
+  z-index: 5;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.75));
 }
 
-.fullscreen-scanner-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding: 0.5rem 0.95rem;
-  border-radius: 999px;
-  background: rgba(18, 16, 15, 0.6);
-  backdrop-filter: blur(10px);
-  color: #fff;
-  font-size: 0.86rem;
-  font-weight: 700;
-  border: 1px solid rgba(255, 255, 255, 0.16);
+.digicam-battery-shell {
+  width: 30px;
+  height: 15px;
+  border: 2px solid #f4f4f4;
+  border-radius: 3px;
+  padding: 1.5px;
+  background: rgba(0, 0, 0, 0.35);
 }
 
-.fullscreen-icon-btn {
-  width: 44px;
-  height: 44px;
+.digicam-battery-fill {
+  height: 100%;
+  border-radius: 1px;
+  background: linear-gradient(180deg, #74f56c 0%, #39b54a 100%);
+}
+
+.digicam-battery-cap {
+  width: 3px;
+  height: 7px;
+  border-radius: 0 2px 2px 0;
+  background: #f4f4f4;
+}
+
+/* Bottom-left small scan icon badge */
+.digicam-mode-dot {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  width: 28px;
+  height: 28px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  background: rgba(18, 16, 15, 0.62);
-  backdrop-filter: blur(10px);
+  border: 1.5px solid rgba(255, 255, 255, 0.88);
+  background: rgba(0, 0, 0, 0.28);
   color: #fff;
   display: grid;
   place-items: center;
-  cursor: pointer;
+  pointer-events: none;
+  z-index: 5;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.75));
 }
 
-.fullscreen-icon-btn:hover {
-  background: rgba(40, 36, 34, 0.8);
-}
-
-.fullscreen-scanner-bottom {
+/* Bottom-right iconic retro white timestamp */
+.digicam-timestamp {
   position: absolute;
-  inset-block-end: max(2rem, env(safe-area-inset-bottom, 0px));
-  inset-inline: 1rem;
-  display: flex;
-  justify-content: center;
-  z-index: 10;
+  bottom: 13px;
+  right: 15px;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: 0.06em;
+  color: #ffffff;
+  text-shadow:
+    -1px -1px 0 rgba(0, 0, 0, 0.78),
+     1px -1px 0 rgba(0, 0, 0, 0.78),
+    -1px  1px 0 rgba(0, 0, 0, 0.78),
+     1px  1px 0 rgba(0, 0, 0, 0.78),
+     0 2px 4px rgba(0, 0, 0, 0.65);
+  pointer-events: none;
+  z-index: 5;
 }
 
-.fullscreen-scanner-hint {
-  text-align: center;
+.digicam-status-pill {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.68);
   color: #fff;
-  padding: 0.8rem 1.35rem;
-  border-radius: 20px;
-  background: rgba(18, 16, 15, 0.62);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  font-size: 0.78rem;
+  font-weight: 700;
+  z-index: 6;
 }
 
-.fullscreen-error-box {
+.digicam-error {
+  position: absolute;
+  inset: auto 12px 62px 12px;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  justify-content: center;
-  padding: 0.9rem 1.2rem;
-  border-radius: 18px;
-  background: rgba(184, 50, 39, 0.92);
+  text-align: center;
+  gap: 0.6rem;
+  padding: 1rem;
+  border-radius: 16px;
+  background: rgba(24, 18, 15, 0.86);
   color: #fff;
-  font-size: 0.88rem;
-  max-width: 420px;
+  font-size: 0.86rem;
+  z-index: 8;
+}
+
+/* Matte-black bottom physical control strip */
+.digicam-controls {
+  height: 58px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  align-items: center;
+  padding-inline: 0.25rem;
+}
+
+.digicam-ctrl-btn {
+  height: 100%;
+  border: 0;
+  background: transparent;
+  color: #9e9b97;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  border-radius: 14px;
+  transition: color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+}
+
+.digicam-ctrl-btn:hover:not(:disabled) {
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.digicam-ctrl-btn:active:not(:disabled) {
+  transform: scale(0.93);
+}
+
+.digicam-ctrl-btn:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.digicam-ctrl-btn.is-on {
+  color: #f8d47c;
+}
+
+.digicam-dots-icon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.digicam-three-dots {
+  display: flex;
+  gap: 4px;
+}
+
+.digicam-three-dots i {
+  width: 3.5px;
+  height: 3.5px;
+  border-radius: 50%;
+  background: currentColor;
+  display: block;
+}
+
+.digicam-menu-btn {
+  font-family: var(--font-mono);
+  font-size: 0.92rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
 }
