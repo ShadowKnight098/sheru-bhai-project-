@@ -1,0 +1,112 @@
+# Feature: Digital Stamp Card – Customer Loyalty System
+
+Build a complete **Digital Stamp Card** feature for a customer-focused platform. The goal is to help local businesses such as cafes, bakeries, restaurants, salons, grocery stores, and other shops create digital loyalty cards and reward regular customers.
+
+## 1. Business Dashboard
+
+Allow registered businesses to:
+
+- Create a new digital stamp card.
+- Enter card title and description.
+- Upload or select a card design.
+- Set the number of stamps required to complete the card (e.g., 5, 8, 10).
+- Define the reward (e.g., Free Coffee, 20% Discount, Free Service).
+- Set card validity and optional terms and conditions.
+- Activate, pause, edit, or deactivate a card.
+- View customers who joined the card.
+- Track stamps issued and rewards redeemed.
+- View basic loyalty statistics.
+
+## 2. Customer Experience
+
+Customers should be able to:
+
+- Discover available stamp cards from businesses.
+- Join a business's stamp card.
+- View their digital stamp cards in their personal dashboard.
+- See collected and remaining stamps.
+- View their progress visually.
+- Check reward details and redemption conditions.
+- Receive notifications when they earn a stamp or unlock a reward.
+- View their stamp collection and redemption history.
+
+## 3. Stamp Collection
+
+When a customer makes a qualifying purchase:
+
+- The business or authorized staff member can issue a stamp.
+- Use a secure QR-code-based verification system.
+- Each successful transaction should issue the appropriate number of stamps.
+- Prevent duplicate stamp issuance for the same transaction.
+- Record the business, customer, timestamp, and transaction reference.
+- Update the customer's stamp card progress immediately.
+
+## 4. Reward Redemption
+
+When the customer collects the required number of stamps:
+
+- Automatically mark the reward as unlocked.
+- Display a clear reward-available indicator.
+- Allow the customer to request reward redemption.
+- Generate a unique, single-use redemption QR code or code.
+- Allow authorized business staff to verify and redeem it.
+- Mark the reward as redeemed after successful verification.
+- Prevent reuse of redeemed rewards.
+- Support starting a new stamp cycle after redemption if the business allows it.
+
+## 5. User Interface and Design
+
+Create a modern, clean, mobile-first interface.
+
+**Customer interface:**
+- My Stamp Cards section.
+- Individual digital stamp cards.
+- Visual stamp slots with collected and uncollected states.
+- Progress indicator.
+- Reward unlock animation.
+- Reward redemption screen.
+- Stamp and redemption history.
+
+**Business interface:**
+- Stamp card creation page.
+- Card management dashboard.
+- Customer participation list.
+- Stamp issuance interface.
+- QR scanner for stamp and reward verification.
+- Analytics dashboard.
+
+## 6. Security and Validation
+
+- Only authorized businesses and staff can issue stamps.
+- Customers cannot manually modify their stamp count.
+- Validate all stamp issuance and redemption operations on the backend.
+- Use unique transaction IDs to prevent duplicate stamps.
+- Use single-use redemption tokens.
+- Maintain an auditable history of every stamp and redemption.
+- Apply rate limiting to QR verification endpoints.
+
+## 7. Important Business Rules
+
+- One customer can join multiple businesses' stamp cards.
+- Each business can create multiple stamp cards.
+- Each customer gets a separate progress record for every card.
+- Stamp requirements and rewards must be configurable.
+- Completed cards should not lose their progress before redemption.
+- Expired or deactivated cards should follow clearly defined rules.
+- Support multiple stamp cycles where enabled.
+
+## 8. Technical Expectations
+
+- Integrate with the existing project's authentication and database.
+- Follow the existing project architecture and coding conventions.
+- Build reusable components for stamp cards, stamp slots, QR verification, and reward displays.
+- Implement proper loading, error, success, and empty states.
+- Make the experience responsive across mobile, tablet, and desktop.
+- Never use mock data as a substitute for real backend functionality.
+- Validate permissions on the server, not just in the frontend.
+
+## Expected Result
+
+Deliver a working end-to-end Digital Stamp Card system where a business can create a loyalty card, customers can join and collect stamps through verified purchases, track their progress, unlock rewards, and redeem those rewards securely.
+
+Prioritize a simple experience that even non-technical local business owners and everyday customers can understand.
